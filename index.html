@@ -33,7 +33,80 @@
 <section class="wrap stats"><div class="stat"><b>Khám phá</b><p>Tìm hoạt động phù hợp với sở thích và mục tiêu.</p></div><div class="stat"><b>Trải nghiệm</b><p>Học kỹ năng qua thực hành và hoạt động thực tế.</p></div><div class="stat"><b>Kết nối</b><p>Gặp những người bạn cùng sở thích, cùng chí hướng.</p></div></section>
 <section class="section" id="hoat-dong"><div class="wrap"><div class="section-head"><div><span class="eyebrow">TÌM ĐIỀU BẠN MUỐN THỬ</span><h2>Tìm hoạt động phù hợp</h2></div><p>Dùng ô tìm kiếm hoặc chọn một chủ đề bên dưới. Các thẻ hoạt động là gợi ý minh họa; hãy kiểm tra kênh chính thức để xác nhận lịch và đăng ký.</p></div><div class="searchrow"><p style="margin:0;color:var(--muted);font-size:13px;font-weight:700">Bước 1: Nhập từ khóa · Bước 2: Chọn chủ đề</p><div class="searchbox"><span aria-hidden="true">⌕</span><input id="search" aria-label="Tìm hoạt động" placeholder="Bạn muốn tìm hoạt động gì? (VD: Marketing, tình nguyện)"></div><div class="filters" id="filters"><button class="filter active" data-cat="all">Tất cả hoạt động</button><button class="filter" data-cat="marketing">Marketing</button><button class="filter" data-cat="ky-nang">Kỹ năng</button><button class="filter" data-cat="cong-dong">Cộng đồng</button><button class="filter" data-cat="trai-nghiem">Trải nghiệm</button></div></div><div class="cards" id="cards"></div></div></section>
 <section class="section wrap" id="hanh-trinh"><div class="journey"><div class="section-head"><div><span class="eyebrow" style="background:#315b49;color:#d8f36a">BẮT ĐẦU DỄ HƠN BẠN NGHĨ</span><h2>Bắt đầu chỉ với 4 bước</h2></div><p>Không cần biết mọi thứ ngay từ đầu. Đi từng bước, chọn trải nghiệm phù hợp với bạn.</p></div><div class="journey-steps"><div class="step"><span class="num">01 / NHẬN BIẾT</span><h3>Khám phá điều đang có</h3><p>Nhìn thấy các hoạt động, CLB, cuộc thi, workshop và cơ hội tình nguyện.</p><span class="content-pill">Nội dung: giới thiệu & truyền cảm hứng</span></div><div class="step"><span class="num">02 / TÌM HIỂU</span><h3>Đọc thông tin rõ ràng</h3><p>Tìm hiểu thời gian, địa điểm, nội dung, đối tượng, quyền lợi và cách tham gia.</p><span class="content-pill">Nội dung: thông tin ngắn, video, FAQ</span></div><div class="step"><span class="num">03 / CÂN NHẮC</span><h3>Chọn điều hợp với mình</h3><p>Xem trải nghiệm thật, kỹ năng nhận được và hỏi người từng tham gia.</p><span class="content-pill">Nội dung: review & câu chuyện thật</span></div><div class="step"><span class="num">04 / THAM GIA</span><h3>Tiến thêm một bước</h3><p>Kiểm tra thông báo chính thức, hướng dẫn đăng ký và chuẩn bị cho trải nghiệm.</p><span class="content-pill">Nội dung: hướng dẫn & CTA</span></div></div></div>
-<div class="buddy" id="ghep-ca"><div><span class="eyebrow">TRẠM GHÉP CẠ · KẾT NỐI BẠN CÙNG ĐI</span><h2>Có hoạt động hay,<br>nhưng bạn chưa muốn đi một mình?</h2><p>Rủ bạn cùng lớp, tìm người chung sở thích hoặc nhắn một người bạn cùng khám phá hoạt động mới. Bạn không cần phải tham gia một mình.</p><a class="btn" href="#hoat-dong">Chọn hoạt động để rủ bạn ↗</a></div><div class="buddy-visual">🧑‍🤝‍🧑<span>Đi cùng nhau, vui hơn một chút!</span></div></div></section>
+<div class="buddy" id="ghep-ca">
+  <div>
+    <span class="eyebrow">TRẠM GHÉP CẠ · KẾT NỐI BẠN CÙNG ĐI</span>
+    <h2>Đi cùng nhau,<br>trải nghiệm vui hơn!</h2>
+    <p>
+      Tìm bạn đồng hành tham gia hoạt động, kết nối với những người
+      có cùng sở thích hoặc đăng lời rủ để tìm thêm thành viên.
+    </p>
+    <button class="btn" type="button" onclick="openBuddyForm()">
+      + Đăng lời rủ bạn
+    </button>
+    <button class="btn" type="button" onclick="openStudentAuth()">
+  Đăng nhập / Đăng ký
+</button>
+  </div>
+
+  <div class="buddy-visual">
+    🧑‍🤝‍🧑
+    <span>Không cần tham gia một mình!</span>
+  </div>
+</div>
+
+<section id="buddy-board" style="padding:40px 0;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+    <div>
+      <span class="eyebrow">CỘNG ĐỒNG SINH VIÊN</span>
+      <h2 style="margin:8px 0;">Lời rủ đang tìm bạn</h2>
+      <p>Khám phá những lời mời tham gia hoạt động từ sinh viên.</p>
+    </div>
+    <button class="btn" type="button" onclick="loadBuddyPosts()">
+      ↻ Làm mới
+    </button>
+  </div>
+
+  <div id="buddy-list" style="margin-top:24px;">
+    <p>Đang tải danh sách lời rủ...</p>
+  </div>
+</section>
+
+<div id="buddy-form-wrap"
+     style="display:none;position:fixed;inset:0;background:#0008;z-index:9999;overflow:auto;padding:20px;">
+  <div style="background:white;max-width:520px;margin:40px auto;padding:24px;border-radius:16px;">
+    <h2>Đăng lời rủ bạn đồng hành</h2>
+
+    <form id="buddy-form">
+      <label>Tên lời rủ</label>
+      <input id="buddy-title" required placeholder="Ví dụ: Tìm bạn đi hiến máu">
+
+      <label>Hoạt động</label>
+      <input id="buddy-activity" required placeholder="Tên hoạt động">
+
+      <label>Mô tả</label>
+      <textarea id="buddy-description" rows="3"
+        placeholder="Chia sẻ thêm thông tin..."></textarea>
+
+      <label>Ngày tham gia</label>
+      <input id="buddy-date" type="date">
+
+      <label>Địa điểm</label>
+      <input id="buddy-location" placeholder="Ví dụ: Trường Đại học An Giang">
+
+      <label>Thông tin liên hệ</label>
+      <input id="buddy-contact" required
+        placeholder="Email, Facebook hoặc số điện thoại">
+
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button class="btn" type="submit">Đăng lời rủ</button>
+        <button class="btn" type="button" onclick="closeBuddyForm()">
+          Đóng
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 <section class="section wrap" id="faq"><div class="section-head"><div><span class="eyebrow">BẠN CÓ THỂ ĐANG THẮC MẮC</span><h2>Giải đáp nhanh</h2></div><p>Những câu hỏi thường gặp khi bắt đầu tham gia hoạt động ngoại khóa.</p></div><div class="faq"><details><summary>Chưa có kinh nghiệm có tham gia được không?</summary><p>Nhiều hoạt động dành cho người mới. Hãy đọc kỹ yêu cầu trong thông báo chính thức và hỏi ban tổ chức nếu chưa rõ.</p></details><details><summary>Mình chưa biết hoạt động nào phù hợp?</summary><p>Bắt đầu từ sở thích, kỹ năng muốn học hoặc chủ đề bạn tò mò. Bạn có thể thử một hoạt động ngắn trước để khám phá.</p></details><details><summary>Thông tin lịch và đăng ký xem ở đâu?</summary><p>Website này là nơi tổng hợp và khám phá. Lịch, thời hạn và đăng ký cần được kiểm tra tại thông báo hoặc đường dẫn chính thức của đơn vị tổ chức.</p></details><details><summary>Ngại tham gia một mình thì sao?</summary><p>Bạn có thể rủ bạn bè, tìm người cùng quan tâm hoặc liên hệ ban tổ chức để hỏi thêm về môi trường và cách tham gia.</p></details></div></section></main>
 <footer class="footer"><div class="wrap footer-inner"><div><a class="brand" href="#top" style="color:white"><img class="brand-avatar" src="data:image/jpeg;base64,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" alt="Logo Trạm Tin Sinh Viên"> Trạm Tin Sinh Viên</a><p>Khám phá hoạt động. Mở rộng trải nghiệm.<br>Để tuổi sinh viên có thêm những điều đáng nhớ.</p></div><div><b>Điều cần nhớ</b><p>Thông tin trên trang mang tính giới thiệu.<br>Hãy xác nhận lịch, điều kiện và link đăng ký từ đơn vị tổ chức.</p></div></div></footer>
 <div class="modal" id="modal"><div class="modalbox"><button class="close" id="close">✕</button><span class="eyebrow">GỢI Ý HOẠT ĐỘNG</span><h2 id="modalTitle"></h2><p id="modalText"></p><p class="notice">Đây là nội dung mẫu để minh họa giao diện. Chưa có dữ liệu hoạt động hoặc đường dẫn đăng ký chính thức được tích hợp. Website không thu thập thông tin đăng ký cá nhân.</p><button class="btn" id="modalOk">Đã hiểu</button></div></div>
@@ -47,6 +120,93 @@ const sb = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+  
+// ===== ĐĂNG NHẬP VÀ ĐĂNG KÝ SINH VIÊN =====
+
+document.body.insertAdjacentHTML('beforeend', `
+<div id="studentAuth" style="
+display:none;position:fixed;inset:0;background:#0008;
+z-index:10000;align-items:center;justify-content:center;padding:20px">
+  <div style="background:white;padding:28px;border-radius:18px;
+  width:100%;max-width:400px;box-sizing:border-box">
+    <h2>Tài khoản sinh viên</h2>
+    <p>Đăng nhập hoặc tạo tài khoản để kết nối bạn đồng hành.</p>
+
+    <input id="studentEmail" type="email" placeholder="Email"
+      style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
+
+    <input id="studentPassword" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)"
+      style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
+
+    <button id="studentSignIn" style="width:100%;padding:12px;margin-top:10px">
+      Đăng nhập
+    </button>
+
+    <button id="studentSignUp" style="width:100%;padding:12px;margin-top:10px">
+      Đăng ký tài khoản mới
+    </button>
+
+    <p id="studentAuthMessage"></p>
+
+    <button type="button"
+      onclick="document.getElementById('studentAuth').style.display='none'">
+      Đóng
+    </button>
+  </div>
+</div>
+`);
+
+window.openStudentAuth = function() {
+  document.getElementById('studentAuth').style.display = 'flex';
+};
+
+document.getElementById('studentSignUp').onclick = async function() {
+  const email = document.getElementById('studentEmail').value.trim();
+  const password = document.getElementById('studentPassword').value;
+  const message = document.getElementById('studentAuthMessage');
+
+  if (!email || password.length < 6) {
+    message.textContent = 'Vui lòng nhập email và mật khẩu ít nhất 6 ký tự.';
+    return;
+  }
+
+  message.textContent = 'Đang tạo tài khoản...';
+
+  const { data, error } = await sb.auth.signUp({ email, password });
+
+  if (error) {
+    message.textContent = 'Đăng ký thất bại: ' + error.message;
+    return;
+  }
+
+  message.textContent = data.session
+    ? 'Đăng ký thành công! Bạn đã đăng nhập.'
+    : 'Đăng ký thành công! Hãy đăng nhập để tiếp tục.';
+};
+
+document.getElementById('studentSignIn').onclick = async function() {
+  const email = document.getElementById('studentEmail').value.trim();
+  const password = document.getElementById('studentPassword').value;
+  const message = document.getElementById('studentAuthMessage');
+
+  message.textContent = 'Đang đăng nhập...';
+
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    message.textContent = 'Đăng nhập thất bại: ' + error.message;
+    return;
+  }
+
+  message.textContent = 'Đăng nhập thành công!';
+  setTimeout(() => {
+    document.getElementById('studentAuth').style.display = 'none';
+  }, 1000);
+};
+
+// ===== KẾT THÚC ĐĂNG NHẬP SINH VIÊN =====
+
 const activities=[
 {title:'Thử sức cùng cuộc thi Marketing',cat:'marketing',label:'Marketing',emoji:'📣',color:'orange',meta:['🎯 Sáng tạo & chiến lược','👥 Làm việc nhóm'],desc:'Khám phá cách xây dựng ý tưởng, phát triển chiến dịch và thử sức với những bài toán Marketing thực tế.',detail:'Cuộc thi Marketing giúp bạn vận dụng kiến thức, thử nghiệm ý tưởng sáng tạo, làm việc cùng đội nhóm và học cách trình bày giải pháp. Phù hợp với sinh viên yêu thích truyền thông, thương hiệu và sáng tạo.'},
 {title:'Workshop kỹ năng thực chiến',cat:'ky-nang',label:'Kỹ năng',emoji:'🧠',color:'blue',meta:['🛠️ Học qua thực hành','📚 Phát triển bản thân'],desc:'Một buổi học trải nghiệm để bổ sung kỹ năng, đặt câu hỏi và thực hành cùng những người có chung mối quan tâm.',detail:'Workshop là cơ hội học một kỹ năng cụ thể qua hướng dẫn và thực hành. Hãy xem chủ đề, yêu cầu đầu vào và thời gian trong thông báo chính thức trước khi tham gia.'},
