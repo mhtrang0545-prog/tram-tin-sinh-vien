@@ -279,6 +279,162 @@ document.getElementById('adminLoginBtn').onclick = async function(){
   }, 1000);
 };
   
+// ===== TRẠM GHÉP CẠ: ĐĂNG VÀ TẢI LỜI RỦ =====
+
+window.openBuddyForm = async function() {
+  const { data } = await sb.auth.getSession();
+
+  if (!data.session) {
+    openStudentAuth();
+    document.getElementById('studentAuthMessage').textContent =
+      'Bạn cần đăng nhập trước khi đăng lời rủ nhé!';
+    return;
+  }
+
+  document.getElementById('buddy-form-wrap').style.display = 'block';
+};
+
+window.closeBuddyForm = function() {
+  document.getElementById('buddy-form-wrap').style.display = 'none';
+};
+
+function escapeBuddy(value) {
+  return String(value || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+window.loadBuddyPosts = async function() {
+  const list = document.getElementById('buddy-list');
+  if (!list) return;
+
+  list.textContent = 'Đang tải lời rủ...';
+
+  const { data, error } = await sb
+    .from('buddy_posts')
+    .select('id,title,activity,description,event_date,location,contact,created_at')
+    .eq('status', 'open')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.textContent = 'Không tải được lời rủ: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = 'Chưa có lời rủ nào. Hãy là người đầu tiên đăng lời rủ nhé!';
+    return;
+  }
+
+  list.innerHTML = data.map(post => `
+    <article style="background:white;border:1px solid #e5e7eb;
+      border-radius:14px;padding:20px;margin-bottom:16px">
+
+      <h3>${escapeBuddy(post.title)}</h3>
+
+      <p><b>Hoạt động:</b> ${escapeBuddy(post.activity)}</p>
+
+      <p>${escapeBuddy(post.description)}</p>
+
+      <p><b>Ngày tham gia:</b>
+        ${escapeBuddy(post.event_date || 'Chưa xác định')}
+      </p>
+
+      <p><b>Địa điểm:</b>
+        ${escapeBuddy(post.location || 'Chưa xác định')}
+      </p>
+
+      <p><b>Liên hệ:</b> ${escapeBuddy(post.contact)}</p>
+
+      <button class="btn" type="button"
+        onclick="joinBuddyPost(${Number(post.id)})">
+        Tham gia lời rủ
+      </button>
+    </article>
+  `).join('');
+};
+
+// Lưu lời rủ khi gửi biểu mẫu
+document.getElementById('buddy-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const { data: sessionData } = await sb.auth.getSession();
+  const user = sessionData.session?.user;
+
+  if (!user) {
+    closeBuddyForm();
+    openStudentAuth();
+    document.getElementById('studentAuthMessage').textContent =
+      'Bạn cần đăng nhập trước khi đăng lời rủ nhé!';
+    return;
+  }
+
+  const button = this.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = 'Đang đăng...';
+
+  const { error } = await sb.from('buddy_posts').insert({
+    title: document.getElementById('buddy-title').value.trim(),
+    activity: document.getElementById('buddy-activity').value.trim(),
+    description: document.getElementById('buddy-description').value.trim(),
+    event_date: document.getElementById('buddy-date').value || null,
+    location: document.getElementById('buddy-location').value.trim(),
+    contact: document.getElementById('buddy-contact').value.trim(),
+    author_id: user.id
+  });
+
+  button.disabled = false;
+  button.textContent = 'Đăng lời rủ';
+
+  if (error) {
+    alert('Không đăng được lời rủ: ' + error.message);
+    return;
+  }
+
+  alert('Đăng lời rủ thành công!');
+  this.reset();
+  closeBuddyForm();
+  loadBuddyPosts();
+});
+
+// Tham gia lời rủ
+window.joinBuddyPost = async function(postId) {
+  const { data } = await sb.auth.getSession();
+  const user = data.session?.user;
+
+  if (!user) {
+    openStudentAuth();
+    document.getElementById('studentAuthMessage').textContent =
+      'Bạn cần đăng nhập để tham gia lời rủ nhé!';
+    return;
+  }
+
+  const { error } = await sb.from('buddy_participants').insert({
+    post_id: postId,
+    user_id: user.id
+  });
+
+  if (error) {
+    if (error.code === '23505') {
+      alert('Bạn đã tham gia lời rủ này rồi!');
+    } else {
+      alert('Không thể tham gia: ' + error.message);
+    }
+    return;
+  }
+
+  alert('Tham gia thành công! Hãy liên hệ người đăng lời rủ để trao đổi thêm nhé.');
+};
+
+// Tải danh sách lời rủ khi mở trang
+loadBuddyPosts();
+
+// ===== KẾT THÚC TRẠM GHÉP CẠ =====
+
 // ===== HIỂN THỊ TIN TỨC TỪ SUPABASE =====
 (async function loadNewsFromSupabase() {
   const activitySection = document.getElementById('hoat-dong');
