@@ -118,4 +118,67 @@ document.getElementById('adminLoginBtn').onclick = async function(){
     window.location.href = 'admin.html';
   }, 1000);
 };
+  
+// ===== HIỂN THỊ TIN TỨC TỪ SUPABASE =====
+(async function loadNewsFromSupabase() {
+  const activitySection = document.getElementById('hoat-dong');
+
+  if (!activitySection) return;
+
+  const newsSection = document.createElement('section');
+  newsSection.id = 'tin-moi';
+  newsSection.style.cssText = 'max-width:1100px;margin:45px auto;padding:20px;';
+
+  newsSection.innerHTML = `
+    <h2 style="font-size:30px;margin-bottom:8px">Tin mới từ Trạm Tin</h2>
+    <p style="color:#788096;margin-bottom:24px">
+      Cập nhật tin tức và hoạt động dành cho sinh viên.
+    </p>
+    <div id="newsList">Đang tải bài viết...</div>
+  `;
+
+  activitySection.parentNode.insertBefore(newsSection, activitySection);
+
+  const escapeNews = value => String(value || '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[c]));
+
+  const { data, error } = await sb
+    .from('posts')
+    .select('id,title,excerpt,content,cover_image_url,category,created_at')
+    .eq('status', 'published')
+    .order('created_at', { ascending: false });
+
+  const newsList = document.getElementById('newsList');
+
+  if (error) {
+    newsList.textContent = 'Lỗi tải bài viết: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    newsList.textContent = 'Chưa có bài viết được xuất bản.';
+    return;
+  }
+
+  newsList.innerHTML = data.map(post => `
+    <article style="background:white;border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-bottom:18px">
+      ${post.cover_image_url ? `
+        <img src="${escapeNews(post.cover_image_url)}"
+          alt="Ảnh bài viết"
+          style="width:100%;max-height:300px;object-fit:cover;border-radius:10px;margin-bottom:14px">
+      ` : ''}
+      <small style="color:#2563a6">${escapeNews(post.category)}</small>
+      <h3 style="font-size:22px;margin:10px 0">${escapeNews(post.title)}</h3>
+      <p style="color:#64748b;line-height:1.7">${escapeNews(post.excerpt || post.content.slice(0,180))}</p>
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;color:#2563a6;font-weight:bold">
+          Đọc toàn bộ bài viết
+        </summary>
+        <div style="white-space:pre-wrap;line-height:1.8;margin-top:14px">${escapeNews(post.content)}</div>
+      </details>
+    </article>
+  `).join('');
+})();
+
 </script></body></html>
