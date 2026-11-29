@@ -57,4 +57,65 @@ const activities=[
 ];
 const cards=document.getElementById('cards'),search=document.getElementById('search');let current='all';function render(){let q=search.value.toLowerCase().trim();let list=activities.filter(a=>(current==='all'||a.cat===current)&&(a.title+' '+a.label+' '+a.desc+' '+a.meta.join(' ')).toLowerCase().includes(q));cards.innerHTML=list.length?list.map((a,i)=>`<article class="activity"><div class="cover ${a.color}"><span class="category">${a.label}</span>${a.emoji}</div><div class="activity-content"><h3>${a.title}</h3><p>${a.desc}</p><div class="meta">${a.meta.map(x=>`<span>${x}</span>`).join('')}</div><div class="card-bottom"><small>Thông tin minh họa</small><button class="textbtn" onclick="showDetail(${activities.indexOf(a)})">Tìm hiểu thêm ↗</button></div></div></article>`).join(''):'<div class="empty">Không tìm thấy hoạt động phù hợp. Thử từ khóa khác nhé!</div>'}
 document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');current=b.dataset.cat;render()}));search.addEventListener('input',render);const modal=document.getElementById('modal');function showDetail(i){let a=activities[i];document.getElementById('modalTitle').textContent=a.title;document.getElementById('modalText').textContent=a.detail;modal.classList.add('open')}document.getElementById('close').onclick=()=>modal.classList.remove('open');document.getElementById('modalOk').onclick=()=>modal.classList.remove('open');modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});render();
+  // ===== ĐĂNG NHẬP ADMIN =====
+document.body.insertAdjacentHTML('beforeend', `
+<div id="adminLogin" style="
+display:none;position:fixed;inset:0;background:#0008;
+z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div style="background:white;padding:30px;border-radius:18px;width:100%;max-width:400px">
+    <h2>Đăng nhập quản trị</h2>
+    <p>Dành riêng cho Admin Trạm Tin Sinh Viên</p>
+    <input id="adminEmail" type="email" placeholder="Email Admin"
+      style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
+    <input id="adminPassword" type="password" placeholder="Mật khẩu"
+      style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box">
+    <button id="adminLoginBtn" style="width:100%;padding:12px;margin-top:10px">
+      Đăng nhập
+    </button>
+    <p id="adminMessage"></p>
+    <button onclick="document.getElementById('adminLogin').style.display='none'">
+      Đóng
+    </button>
+  </div>
+</div>
+`);
+
+window.openAdminLogin = function(){
+  document.getElementById('adminLogin').style.display='flex';
+};
+
+document.getElementById('adminLoginBtn').onclick = async function(){
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminPassword').value;
+  const message = document.getElementById('adminMessage');
+
+  message.textContent = 'Đang đăng nhập...';
+
+  const {data, error} = await sb.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    message.textContent = 'Đăng nhập thất bại: ' + error.message;
+    return;
+  }
+
+  const {data: admin, error: adminError} = await sb
+    .from('admins')
+    .select('user_id')
+    .eq('user_id', data.user.id)
+    .maybeSingle();
+
+  if(adminError || !admin){
+    await sb.auth.signOut();
+    message.textContent = 'Tài khoản này không có quyền Admin.';
+    return;
+  }
+
+  message.textContent = 'Đăng nhập Admin thành công!';
+  setTimeout(() => {
+    window.location.href = 'admin.html';
+  }, 1000);
+};
 </script></body></html>
