@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị - Trạm Tin Sinh Viên</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#20243a}
+header{background:#172b4d;color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center}
+main{max-width:1050px;margin:30px auto;padding:20px}
+.panel{background:white;padding:24px;border-radius:14px;margin-bottom:22px;box-shadow:0 3px 15px #0000000a}
+input,textarea,select{width:100%;padding:12px;margin:8px 0 16px;border:1px solid #ddd;border-radius:8px;font:inherit}
+textarea{min-height:180px;resize:vertical}
+button{padding:11px 18px;border:0;border-radius:8px;background:#2563a6;color:white;cursor:pointer;margin:4px}
+button:hover{opacity:.85}
+.danger{background:#c0392b}.secondary{background:#68758a}
+.hidden{display:none}
+.post{border:1px solid #e5e7eb;padding:16px;border-radius:10px;margin:12px 0}
+.status{font-size:13px;color:#64748b}
+h1,h2{margin-top:0}
+@media(max-width:600px){header{display:block}main{padding:12px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h2>TRẠM TIN SINH VIÊN</h2>
+    <small>TRANG QUẢN TRỊ</small>
+  </div>
+  <button id="logout" class="secondary hidden">Đăng xuất</button>
+</header>
+
+<main>
+  <section id="loginPanel" class="panel">
+    <h1>Đăng nhập Admin</h1>
+    <p>Chỉ tài khoản được cấp quyền quản trị mới có thể đăng bài.</p>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="Nhập email Admin">
+    <label>Mật khẩu</label>
+    <input id="password" type="password" placeholder="Nhập mật khẩu">
+    <button id="loginBtn">Đăng nhập</button>
+    <p id="loginMessage"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <h1>Quản lý bài viết</h1>
+      <p>Xin chào Admin! Bạn có thể tạo và quản lý tin tức tại đây.</p>
+    </div>
+
+    <div class="panel">
+      <h2 id="formTitle">Đăng bài viết mới</h2>
+      <form id="postForm">
+        <label>Tiêu đề bài viết</label>
+        <input id="title" required placeholder="Nhập tiêu đề">
+
+        <label>Đường dẫn ảnh bìa (URL)</label>
+        <input id="cover" type="url" placeholder="https://...">
+
+        <label>Chuyên mục</label>
+        <select id="category">
+          <option>Tin tức</option>
+          <option>Hoạt động</option>
+          <option>Sự kiện</option>
+          <option>Thông báo</option>
+          <option>Học tập</option>
+          <option>Đời sống sinh viên</option>
+        </select>
+
+        <label>Mô tả ngắn</label>
+        <textarea id="excerpt" style="min-height:85px" placeholder="Giới thiệu ngắn về bài viết"></textarea>
+
+        <label>Nội dung bài viết</label>
+        <textarea id="content" required placeholder="Nhập nội dung bài viết..."></textarea>
+
+        <button type="submit" id="publishBtn">Xuất bản bài viết</button>
+        <button type="button" class="secondary" id="draftBtn">Lưu bản nháp</button>
+        <button type="button" class="secondary" id="cancelBtn">Hủy chỉnh sửa</button>
+        <p id="formMessage"></p>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Danh sách bài viết</h2>
+      <div id="postList">Đang tải...</div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL='https://bmuherevntwzeqaiwrwq.supabase.co';
+const SUPABASE_KEY='sb_publishable_7xMFXdjHq2pLzyAb8D5owQ_WSqz53Fv';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let editingId=null;
+
+const $=id=>document.getElementById(id);
+const message=(id,text)=>$(id).textContent=text;
+
+async function checkAdmin(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){showLogin();return;}
+  const {data,error}=await sb.from('admins')
+    .select('user_id').eq('user_id',session.user.id).maybeSingle();
+  if(error||!data){
+    await sb.auth.signOut();
+    showLogin();
+    message('loginMessage','Tài khoản không có quyền Admin.');
+    return;
+  }
+  currentUser=session.user;
+  $('loginPanel').classList.add('hidden');
+  $('dashboard').classList.remove('hidden');
+  $('logout').classList.remove('hidden');
+  loadPosts();
+}
+
+function showLogin(){
+  $('loginPanel').classList.remove('hidden');
+  $('dashboard').classList.add('hidden');
+  $('logout').classList.add('hidden');
+}
+
+$('loginBtn').onclick=async()=>{
+  message('loginMessage','Đang kiểm tra...');
+  const {error}=await sb.auth.signInWithPassword({
+    email:$('email').value.trim(),
+    password:$('password').value
+  });
+  if(error){message('loginMessage','Lỗi đăng nhập: '+error.message);return;}
+  await checkAdmin();
+};
+
+$('logout').onclick=async()=>{
+  await sb.auth.signOut();
+  currentUser=null;
+  showLogin();
+};
+
+function resetForm(){
+  editingId=null;
+  $('postForm').reset();
+  $('formTitle').textContent='Đăng bài viết mới';
+  $('publishBtn').textContent='Xuất bản bài viết';
+  message('formMessage','');
+}
+
+async function savePost(status){
+  if(!currentUser)return;
+  const title=$('title').value.trim();
+  const content=$('content').value.trim();
+  if(!title||!content){message('formMessage','Vui lòng nhập tiêu đề và nội dung.');return;}
+
+  const post={
+    title,
+    slug: (title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))+'-'+Date.now(),
+    cover_image_url:$('cover').value.trim()||null,
+    category:$('category').value,
+    excerpt:$('excerpt').value.trim(),
+    content,
+    status,
+    author_id:currentUser.id,
+    updated_at:new Date().toISOString()
+  };
+
+  message('formMessage','Đang lưu bài viết...');
+  let result;
+  if(editingId){
+    delete post.slug;
+    result=await sb.from('posts').update(post).eq('id',editingId);
+  }else{
+    result=await sb.from('posts').insert(post);
+  }
+
+  if(result.error){message('formMessage','Không lưu được: '+result.error.message);return;}
+  message('formMessage',status==='published'?'Đã xuất bản bài viết!':'Đã lưu bản nháp!');
+  resetForm();
+  loadPosts();
+}
+
+$('postForm').onsubmit=async e=>{
+  e.preventDefault();
+  await savePost('published');
+};
+$('draftBtn').onclick=()=>savePost('draft');
+$('cancelBtn').onclick=resetForm;
+
+async function loadPosts(){
+  const {data,error}=await sb.from('posts').select('*').order('created_at',{ascending:false});
+  if(error){$('postList').textContent='Lỗi tải bài viết: '+error.message;return;}
+  if(!data.length){$('postList').textContent='Chưa có bài viết nào.';return;}
+  $('postList').innerHTML=data.map(p=>`
+    <div class="post">
+      <h3>${escapeHTML(p.title)}</h3>
+      <p class="status">Chuyên mục: ${escapeHTML(p.category||'Tin tức')} · ${p.status==='published'?'Đã xuất bản':'Bản nháp'}</p>
+      <button onclick="editPost(${p.id})">Sửa</button>
+      <button class="danger" onclick="deletePost(${p.id})">Xóa</button>
+    </div>`).join('');
+}
+
+function escapeHTML(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+window.editPost=async id=>{
+  const {data,error}=await sb.from('posts').select('*').eq('id',id).single();
+  if(error){alert(error.message);return;}
+  editingId=id;
+  $('title').value=data.title||'';
+  $('cover').value=data.cover_image_url||'';
+  $('category').value=data.category||'Tin tức';
+  $('excerpt').value=data.excerpt||'';
+  $('content').value=data.content||'';
+  $('formTitle').textContent='Chỉnh sửa bài viết';
+  $('publishBtn').textContent='Cập nhật bài viết';
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+window.deletePost=async id=>{
+  if(!confirm('Bạn có chắc muốn xóa bài viết này?'))return;
+  const {error}=await sb.from('posts').delete().eq('id',id);
+  if(error){alert('Không xóa được: '+error.message);return;}
+  loadPosts();
+};
+
+checkAdmin();
+</script>
+</body>
+</html>
